@@ -2,7 +2,7 @@
 
 Free disk space by clearing Xcode build data and Swift Package Manager caches
 
-nnpurge is a command-line tool for macOS developers. Choose what to remove interactively, or use flags to target all build data, Git worktree build data, stale package caches, or a project's cached dependencies. Cleanup reports the space freed and any items that could not be deleted.
+nnpurge is a command-line tool for macOS developers. Choose what to remove interactively, or use flags to target all build data, Git worktree build data, stale package caches, a project's cached dependencies, or Xcode archives older than 30 days. Cleanup reports what moved to the Trash and any items that could not be moved.
 
 This repository holds release builds, not source code.
 
@@ -16,7 +16,9 @@ brew install nikolainobadi/nn/nnpurge
 
 ## Clean up Xcode build data
 
-Cleanup permanently deletes the selected folders rather than moving them to the Trash. Close Xcode before cleaning up; if it is running, nnpurge asks whether to proceed, wait, or cancel. Both cleanup commands ask for confirmation before deleting.
+All cleanup commands ask for confirmation by default and move selected items to the Trash. Review the Trash and restore anything you want to keep before emptying it to reclaim disk space.
+
+Close Xcode before cleaning up. If it is running, nnpurge asks whether to proceed, wait, or cancel.
 
 ```sh
 nnpurge derived-data
@@ -30,7 +32,7 @@ To skip the selection step:
 nnpurge derived-data --all
 ```
 
-Use `--worktrees` instead of `--all` to target only folders built from Git worktrees. Add `--skip-size` to start faster without measuring sizes or reporting freed space. `--all` and `--worktrees` cannot be combined.
+Use `--worktrees` instead of `--all` to target only folders built from Git worktrees. Add `--skip-size` to start faster without measuring or reporting folder sizes. `--all` and `--worktrees` cannot be combined.
 
 ## Clean up Swift Package Manager caches
 
@@ -38,7 +40,7 @@ Use `--worktrees` instead of `--all` to target only folders built from Git workt
 nnpurge package-cache delete
 ```
 
-Choose all cached repositories, individual packages, stale packages, or packages used by the project in the current directory. These are the shared repository caches in `~/Library/Caches/org.swift.swiftpm/repositories`. SwiftPM downloads deleted packages again the next time they are resolved.
+Choose all cached repositories, individual packages, stale packages, or packages used by the project in the current directory. These are the shared repository caches in `~/Library/Caches/org.swift.swiftpm/repositories`. SwiftPM downloads removed packages again the next time they are resolved.
 
 Use one of these flags to skip the selection step:
 
@@ -56,7 +58,17 @@ nnpurge package-cache delete --stale
 
 Run `--project` from the project directory after resolving its dependencies. nnpurge looks for `Package.resolved` in that directory and in its Xcode workspace or project. Pass only one selection flag at a time.
 
-Selection flags still require deletion confirmation. Add `--yes` to accept that confirmation. `--ignore-xcode` also skips the running-Xcode question and proceeds even if Xcode is open.
+## Clean up Xcode archives
+
+```sh
+nnpurge archive delete
+```
+
+Choose individual archives by app name, version, creation date, and size. To select all archives older than 30 days, run `nnpurge archive delete --stale`. This skips archives without a readable creation date. Review the archive count and total size before confirming.
+
+## Cleanup confirmation
+
+Selection flags still require confirmation before moving items to the Trash. Add `--yes` to accept that confirmation. `--ignore-xcode` also skips the running-Xcode question and proceeds even if Xcode is open.
 
 ## Configure the Derived Data location
 
@@ -86,6 +98,7 @@ nnpurge config reset-derived-data-path
 nnpurge --help
 nnpurge derived-data --help
 nnpurge package-cache delete --help
+nnpurge archive delete --help
 ```
 
 ## Releases
