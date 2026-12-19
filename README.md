@@ -14,6 +14,16 @@ Requires macOS 15 or later and Homebrew.
 brew install nikolainobadi/nn/nnpurge
 ```
 
+## Update
+
+When installed through Homebrew and run in an interactive terminal, nnpurge checks for updates in the background and can offer to install a newer minor or major release after a command succeeds. With `--yes`, nnpurge prints the upgrade command when it would otherwise prompt. It skips update checks when standard output or standard error is redirected.
+
+To upgrade manually, including to a patch release, run:
+
+```sh
+brew update && brew upgrade nikolainobadi/nn/nnpurge
+```
+
 ## Clean up Xcode build data
 
 All cleanup commands ask for confirmation by default and move selected items to the Trash. Review the Trash and restore anything you want to keep before emptying it to reclaim disk space.
